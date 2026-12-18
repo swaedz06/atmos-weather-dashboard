@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATMOS — Live Weather Dashboard</title>
+  <meta
+    name="description"
+    content="ATMOS — A clearer view of your day. Real-time weather conditions and five-day forecasts powered by the Open-Meteo API."
+  >
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <!-- Reusable SVG Weather & UI Icon Sprite (hidden from layout & screen readers) -->
+  <svg class="visually-hidden" aria-hidden="true">
+    <defs>
+      <symbol id="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M21 21l-4.35-4.35"></path>
+      </symbol>
+
+      <symbol id="icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21s-6-5.3-6-11a6 6 0 1 1 12 0c0 5.7-6 11-6 11z"></path>
+        <circle cx="12" cy="10" r="2.2"></circle>
+      </symbol>
+
+      <symbol id="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4.5"></circle>
+        <path d="M12 2v2.2M12 19.8V22M4.93 4.93l1.56 1.56M17.51 17.51l1.56 1.56M2 12h2.2M19.8 12H22M4.93 19.07l1.56-1.56M17.51 6.49l1.56-1.56"></path>
+      </symbol>
+
+      <symbol id="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"></path>
+      </symbol>
+
+      <symbol id="icon-partly-day" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="8.5" r="3.2"></circle>
+        <path d="M9 3v1.2M3.5 8.5H4.7M5.1 4.6l.85.85M12.9 4.6l-.85.85"></path>
+        <path d="M8.5 19h8.2a3.3 3.3 0 0 0 .4-6.58A4.8 4.8 0 0 0 7.7 11.4 3.6 3.6 0 0 0 8.5 19z"></path>
+      </symbol>
+
+      <symbol id="icon-partly-night" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8.5 3.6a3.4 3.4 0 1 0 4.3 4.8 2.8 2.8 0 0 1-4.3-4.8z"></path>
+        <path d="M8.5 19.5h8.2a3.3 3.3 0 0 0 .4-6.58A4.8 4.8 0 0 0 7.7 11.9 3.6 3.6 0 0 0 8.5 19.5z"></path>
+      </symbol>
+
+      <symbol id="icon-cloud" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 18.5h9.2a3.8 3.8 0 0 0 .45-7.57A5.4 5.4 0 0 0 6.6 9.8 4.2 4.2 0 0 0 7.5 18.5z"></path>
+      </symbol>
+
+      <symbol id="icon-fog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 13h9.2a3.5 3.5 0 0 0 .45-6.97A5 5 0 0 0 7.2 5.2 3.9 3.9 0 0 0 7.5 13z"></path>
+        <path d="M4 16.5h16M6 20h12"></path>
+      </symbol>
+
+      <symbol id="icon-drizzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 14.5h9.2a3.6 3.6 0 0 0 .45-7.17A5.1 5.1 0 0 0 7 6.3a4 4 0 0 0 .5 8.2z"></path>
+        <path d="M8.5 18v1.5M12 18.5V20M15.5 18v1.5"></path>
+      </symbol>
+
+      <symbol id="icon-rain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 14h9.2a3.6 3.6 0 0 0 .45-7.17A5.1 5.1 0 0 0 7 5.8 4 4 0 0 0 7.5 14z"></path>
+        <path d="M8.5 17.5L7.5 21M12.5 17.5L11.5 21M16.5 17.5L15.5 21"></path>
+      </symbol>
+
+      <symbol id="icon-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 14h9.2a3.6 3.6 0 0 0 .45-7.17A5.1 5.1 0 0 0 7 5.8 4 4 0 0 0 7.5 14z"></path>
+        <path d="M8.5 17.5v3M7.2 18.3l2.6 1.5M9.8 18.3l-2.6 1.5M15.5 17.5v3M14.2 18.3l2.6 1.5M16.8 18.3l-2.6 1.5"></path>
+      </symbol>
+
+      <symbol id="icon-storm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7.5 13.5h9.2a3.6 3.6 0 0 0 .45-7.17A5.1 5.1 0 0 0 7 5.3a4 4 0 0 0 .5 8.2z"></path>
+        <path d="M13 14l-2.5 4h3L11.5 22"></path>
+      </symbol>
+
+      <symbol id="icon-humidity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3.5C8.5 8 6 11.2 6 14.5a6 6 0 0 0 12 0c0-3.3-2.5-6.5-6-11z"></path>
+      </symbol>
+
+      <symbol id="icon-wind" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 8h11a2.5 2.5 0 1 0-2.5-2.5M3 12h15.5a2.5 2.5 0 1 1-2.5 2.5M3 16h8a2 2 0 1 1-2 2"></path>
+      </symbol>
+
+      <symbol id="icon-compass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <polygon points="15.5 8.5 13.2 13.2 8.5 15.5 10.8 10.8 15.5 8.5"></polygon>
+      </symbol>
+    </defs>
+  </svg>
+
+  <!-- Subtle atmospheric background glows -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand-block">
+        <a href="#top" class="brand-logo" aria-label="ATMOS home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="5"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+            </svg>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">ATMOS</span>
+            <span class="brand-tagline">A clearer view of your day.</span>
+          </span>
+        </a>
+      </div>
+
+      <div class="header-right">
+        <div class="location-pill" id="location-indicator" aria-live="polite">
+          <svg class="location-icon" aria-hidden="true">
+            <use href="#icon-pin"></use>
+          </svg>
+          <span id="header-location">No city selected</span>
+        </div>
+
+        <nav class="header-nav" aria-label="Dashboard sections">
+          <a href="#search-section">Search</a>
+          <a href="#forecast-section">Forecast</a>
+          <a href="#details-section">Details</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="main-content">
+    <!-- Hero & City Search Section -->
+    <section id="search-section" class="hero-section" aria-labelledby="hero-heading">
+      <div class="container hero-container">
+        <p class="hero-eyebrow">Live Atmospheric Telemetry</p>
+        <h1 id="hero-heading" class="hero-title">Weather, wherever you are.</h1>
+        <p class="hero-subtitle">
+          Explore current conditions and the forecast for the next five days.
+        </p>
+
+        <form id="search-form" class="search-form" novalidate>
+          <label for="city-input" class="visually-hidden">Search for a city</label>
+          <div class="search-field">
+            <svg class="search-icon" aria-hidden="true">
+              <use href="#icon-search"></use>
+            </svg>
+            <input
+              type="search"
+              id="city-input"
+              name="city"
+              class="search-input"
+              placeholder="Search for a city..."
+              autocomplete="off"
+              aria-describedby="status-message"
+            >
+          </div>
+          <button type="submit" id="search-btn" class="search-btn">
+            <span class="btn-spinner" id="search-spinner" aria-hidden="true" hidden></span>
+            <span id="search-btn-label">Search</span>
+          </button>
+        </form>
+
+        <div class="quick-cities" role="group" aria-label="Quick-search cities">
+          <span class="quick-label">Quick search:</span>
+          <button type="button" class="quick-city-btn" data-city="Chennai">Chennai</button>
+          <button type="button" class="quick-city-btn" data-city="Tokyo">Tokyo</button>
+          <button type="button" class="quick-city-btn" data-city="London">London</button>
+          <button type="button" class="quick-city-btn" data-city="New York">New York</button>
+        </div>
+
+        <!-- Status & Error Feedback Banner -->
+        <div
+          id="status-banner"
+          class="status-banner"
+          role="status"
+          aria-live="polite"
+          hidden
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <p id="status-message" class="status-message"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Initial Empty State (Shown when no saved city exists yet) -->
+    <section id="empty-state" class="empty-section" aria-label="Get started">
+      <div class="container">
+        <div class="empty-card">
+          <div class="empty-icon-wrap" aria-hidden="true">
+            <svg class="empty-svg">
+              <use href="#icon-partly-day"></use>
+            </svg>
+          </div>
+          <h2>Search any city to view live weather</h2>
+          <p>
+            Enter a city above or pick one of the quick-search destinations like
+            <strong>Chennai</strong>, <strong>Tokyo</strong>, or <strong>London</strong>
+            to inspect real-time conditions and a 5-day forecast.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Weather Dashboard (Hidden until first successful API fetch) -->
+    <div id="weather-dashboard" class="dashboard" hidden>
+      <!-- Current Weather Card -->
+      <section id="current-section" class="current-section" aria-labelledby="current-city-heading">
+        <div class="container">
+          <article class="current-card">
+            <div class="current-header">
+              <div>
+                <p class="current-kicker">Current Conditions</p>
+                <h2 id="current-city-heading" class="current-city">--</h2>
+                <p id="current-country" class="current-country">--</p>
+              </div>
+              <p id="last-updated" class="last-updated">Updated --</p>
+            </div>
+
+            <div class="current-main">
+              <div class="temp-cluster">
+                <span id="current-temp" class="current-temp">--°C</span>
+                <p id="current-feels-like" class="feels-like">Feels like --°C</p>
+              </div>
+
+              <div class="condition-cluster">
+                <div class="current-icon-box" aria-hidden="true">
+                  <svg id="current-weather-icon" class="current-weather-svg">
+                    <use href="#icon-sun"></use>
+                  </svg>
+                </div>
+                <div class="condition-text">
+                  <p id="current-condition" class="condition-title">--</p>
+                  <p id="current-description" class="condition-desc">--</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="current-summary-strip">
+              <div class="summary-chip">
+                <span class="chip-label">Humidity</span>
+                <span id="summary-humidity" class="chip-value">--%</span>
+              </div>
+              <div class="summary-chip">
+                <span class="chip-label">Wind</span>
+                <span id="summary-wind" class="chip-value">-- km/h</span>
+              </div>
+              <div class="summary-chip">
+                <span class="chip-label">Direction</span>
+                <span id="summary-direction" class="chip-value">--</span>
+              </div>
+              <div class="summary-chip">
+                <span class="chip-label">Cloud Cover</span>
+                <span id="summary-clouds" class="chip-value">--%</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Five-Day Weather Forecast -->
+      <section id="forecast-section" class="forecast-section" aria-labelledby="forecast-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="forecast-heading" class="section-title">5-Day Forecast</h2>
+            <p class="section-subtitle">Daily highs, lows, and expected conditions</p>
+          </div>
+          <div id="forecast-grid" class="forecast-grid"></div>
+        </div>
+      </section>
+
+      <!-- Additional Weather Details -->
+      <section id="details-section" class="details-section" aria-labelledby="details-heading">
+        <div class="container">
+          <div class="section-header">
+            <h2 id="details-heading" class="section-title">Weather Details</h2>
+            <p class="section-subtitle">Live atmospheric metrics from Open-Meteo</p>
+          </div>
+
+          <div class="details-grid">
+            <article class="detail-card">
+              <div class="detail-head">
+                <span class="detail-icon" aria-hidden="true">
+                  <svg><use href="#icon-humidity"></use></svg>
+                </span>
+                <h3>Humidity</h3>
+              </div>
+              <p id="detail-humidity" class="detail-value">--%</p>
+              <p class="detail-note">Relative air moisture</p>
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-head">
+                <span class="detail-icon" aria-hidden="true">
+                  <svg><use href="#icon-wind"></use></svg>
+                </span>
+                <h3>Wind Speed</h3>
+              </div>
+              <p id="detail-wind-speed" class="detail-value">-- km/h</p>
+              <p class="detail-note">Measured at 10m height</p>
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-head">
+                <span class="detail-icon" aria-hidden="true">
+                  <svg><use href="#icon-compass"></use></svg>
+                </span>
+                <h3>Wind Direction</h3>
+              </div>
+              <p id="detail-wind-direction" class="detail-value">--</p>
+              <p id="detail-wind-degrees" class="detail-note">--° azimuth</p>
+            </article>
+
+            <article class="detail-card">
+              <div class="detail-head">
+                <span class="detail-icon" aria-hidden="true">
+                  <svg><use href="#icon-cloud"></use></svg>
+                </span>
+                <h3>Cloud Cover</h3>
+              </div>
+              <p id="detail-cloud-cover" class="detail-value">--%</p>
+              <p class="detail-note">Total sky coverage</p>
+            </article>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">ATMOS</span>
+        <p class="footer-tagline">A clearer view of your day.</p>
+      </div>
+
+      <p class="footer-attribution">
+        Live weather &amp; geocoding data provided by
+        <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>.
+      </p>
+
+      <p class="footer-copy">&copy; 2026 ATMOS Weather Dashboard.</p>
+    </div>
+  </footer>
+</body>
+</html>
