@@ -4,7 +4,7 @@
 
 ## Live Demo
 
-- **Live Website:** `[Live demo link placeholder — https://swaedz06.github.io/atmos-weather-dashboard/]`
+- **Live Website:** https://swaedz06.github.io/atmos-weather-dashboard/
 - **GitHub Repository:** https://github.com/swaedz06/atmos-weather-dashboard
 
 ## Features
